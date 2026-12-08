@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --surface-bg: #f8f6f2;
+    --surface-card: #ffffff;
+    --surface-subtle: #f1ede6;
+    --surface-border: #e5dfd5;
+    --ink-primary: #1c1917;
+    --ink-secondary: #57534e;
+    --accent: #b45309;
+    --accent-hover: #92400e;
+  }
+
+  .dark {
+    --surface-bg: #121110;
+    --surface-card: #1b1917;
+    --surface-subtle: #25221f;
+    --surface-border: #332f2b;
+    --ink-primary: #f5f2ec;
+    --ink-secondary: #a8a29e;
+    --accent: #f59e0b;
+    --accent-hover: #fbbf24;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    background-color: var(--surface-bg);
+    color: var(--ink-primary);
+    font-family:
+      'Inter',
+      'Segoe UI',
+      system-ui,
+      -apple-system,
+      sans-serif;
+  }
+}
+
+/* Subtle custom scrollbars for dense Calibre panels */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(120, 113, 108, 0.28);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 113, 108, 0.48);
+}
+
+/* Rendered Calibre book comments prose */
+.calibre-comments {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+.calibre-comments p {
+  margin: 0 0 0.65rem;
+}
+
+.calibre-comments p:last-child {
+  margin-bottom: 0;
+}
+
+.calibre-comments a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.calibre-comments ul,
+.calibre-comments ol {
+  margin: 0.4rem 0 0.65rem 1.25rem;
+  padding: 0;
+}
+
+.calibre-comments ul {
+  list-style-type: disc;
+}
+
+.calibre-comments ol {
+  list-style-type: decimal;
+}
