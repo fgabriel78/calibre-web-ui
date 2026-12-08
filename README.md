@@ -1,70 +1,77 @@
 # Calibre Web Studio
 
-Interfaz web moderna e híbrida para **Calibre** que reutiliza directamente los binarios, las **APIs HTTP oficiales de `calibre-server`** y el **lector web integrado** de una instalación local de Calibre, sin duplicar la lógica de base de datos, conversión ni descarga de metadatos.
+A modern hybrid web interface for **Calibre** that directly reuses the binaries, **official HTTP APIs of `calibre-server`**, and the **built-in web reader** of a local Calibre installation—without duplicating database, conversion, or metadata-download logic.
 
-## Arquitectura (máxima reutilización)
+## Architecture (Maximum Reuse)
 
-```
-Navegador (React + TypeScript + Vite + Tailwind CSS)
+```text
+Browser (React + TypeScript + Vite + Tailwind CSS)
         │
         ▼
-Gateway ligero (server/ — Express + Proxy streaming)
-  ├── /api/system/*   → Autodetección vía calibre-debug, gestión de calibre-server o conexión externa
-  └── /calibre/*      → Proxy directo hacia calibre-server (los 89 endpoints nativos + visor web)
+Lightweight Gateway (server/ — Express + Streaming Proxy)
+  ├── /api/system/*   → Auto-discovery via calibre-debug, managed calibre-server or external connection
+  └── /calibre/*      → Direct proxy to calibre-server (all 89 native endpoints + built-in web reader)
         │
         ▼
-calibre-server (instalación local oficial de Calibre)
-  ├── /interface-data/*     (catálogo, Tag Browser, bibliotecas virtuales, columnas personalizadas)
-  ├── /cdb/*                (añadir, editar metadatos/portadas/formatos, copiar entre bibliotecas, borrar)
-  ├── /metadata-download/*  (descarga online de metadatos y portadas usando los plugins oficiales)
-  ├── /conversion/*         (motor completo de conversión de formatos de Calibre)
-  ├── /get/*                (miniaturas, portadas y descarga de formatos)
-  └── /#mode=read_book      (lector web oficial de Calibre embebido)
+calibre-server (official local Calibre installation)
+  ├── /interface-data/*     (catalog, Tag Browser, virtual libraries, custom columns)
+  ├── /cdb/*                (add books, edit metadata/covers/formats, copy across libraries, delete)
+  ├── /metadata-download/*  (online metadata & cover download using Calibre's official plugins)
+  ├── /conversion/*         (Calibre's full ebook format conversion pipeline)
+  ├── /get/*                (thumbnails, full covers, and format downloads)
+  └── /#mode=read_book      (Calibre's official embedded web ebook reader)
 ```
 
-### Protección frente a conflictos de `metadata.db`
-- Si ya tienes **Calibre Desktop** abierto con su *Servidor de Contenidos* activo en `http://127.0.0.1:8080`, el gateway se conecta automáticamente a él en **modo externo** para evitar accesos concurrentes sobre `metadata.db`.
-- Si no hay ningún servidor escuchando en `:8080`, el gateway lanza automáticamente un `calibre-server` local gestionado en `127.0.0.1:8081` con `--url-prefix /calibre` y `--enable-local-write`, exponiendo todas tus bibliotecas registradas en Calibre.
-- Puedes cambiar de modo (gestionado local vs servidor externo/remoto) o elegir bibliotecas concretas en caliente desde el botón **Local / Externo** de la barra superior.
+### Safe `metadata.db` Concurrency
+- If **Calibre Desktop** is already running with its *Content Server* active on `http://127.0.0.1:8080`, the gateway automatically attaches to it in **external mode** to avoid concurrent access conflicts on `metadata.db`.
+- If no server is listening on `:8080`, the gateway automatically spawns a managed local `calibre-server` on `127.0.0.1:8081` with `--url-prefix /calibre` and `--enable-local-write`, exposing all libraries registered in Calibre.
+- You can switch modes at runtime (managed local server vs. external/remote server) or choose specific libraries directly from the **Local / External** status button in the top bar.
 
-## Funcionalidades incluidas
+## Features
 
-- **Interfaz híbrida instantánea**:
-  - **Modo Moderno**: cuadrícula de portadas con acciones rápidas y panel de detalles desplegable.
-  - **Modo Calibre Desktop**: barra de herramientas clásica + diseño en 3 paneles (*Explorador de etiquetas* izquierdo, tabla densa ordenable con columnas personalizadas en el centro y panel de detalles a la derecha).
-- **Navegación completa**: cambio entre múltiples bibliotecas locales, bibliotecas virtuales, *Tag Browser* jerárquico (clic para filtrar, `Ctrl+clic` para combinar, `Shift+clic` para excluir), sintaxis de búsqueda completa de Calibre, ordenación y paginación.
-- **Gestión CRUD (`/cdb/*`)**: subir libros por arrastrar y soltar, editar todos los metadatos (incluyendo columnas personalizadas, portadas y formatos), copiar/mover entre bibliotecas y eliminar libros.
-- **Descarga de metadatos y portadas (`/metadata-download/*`)**: usa directamente los plugins de fuentes online instalados en tu Calibre con selección campo a campo y galería de portadas.
-- **Conversión de formatos (`/conversion/*`)**: selector de formato de entrada/salida, perfil de dispositivo, opciones de apariencia y barra de progreso en tiempo real.
-- **Lector integrado**: embebe el visor web oficial de Calibre para EPUB/AZW3/MOBI/CBZ/DOCX y visor PDF nativo inline, además de descarga directa de cualquier formato.
+- **Instant Hybrid UI**:
+  - **Modern Mode**: responsive cover grid with hover quick actions and collapsible details panel.
+  - **Calibre Desktop Mode**: classic action toolbar + 3-pane workstation layout (left hierarchical *Tag Browser*, center dense sortable table with custom columns, and right Book Details inspector).
+- **Full Library Navigation**: multi-library switcher, virtual libraries, hierarchical *Tag Browser* (click to filter, `Ctrl+click` to combine, `Shift+click` to exclude), full Calibre search syntax, sorting, and pagination.
+- **Native CRUD (`/cdb/*`)**: drag-and-drop multi-file book uploads, complete metadata editor (including custom columns, covers, and formats), copy/move across libraries, and delete with confirmation.
+- **Online Metadata & Cover Download (`/metadata-download/*`)**: invokes Calibre's installed metadata source plugins with field-by-field selection and a cover gallery.
+- **Format Conversion (`/conversion/*`)**: input/output format selectors, output device profiles, look-and-feel options, and real-time conversion progress bar.
+- **Integrated Reader**: embeds Calibre's official web reader for EPUB/AZW3/MOBI/CBZ/DOCX and native inline PDF viewing, alongside direct downloads for any format.
 
-## Arranque rápido
+## Quick Start
 
-### Requisitos
-- Tener **Calibre** instalado en la máquina (probado con Calibre 9.x).
+### Prerequisites
+- A local **Calibre** installation (tested with Calibre 9.x).
 - Node.js 20+ (`npm`).
 
-### Desarrollo (recarga en caliente)
+### Install Dependencies
+```bash
+npm install
+npm --prefix server install
+npm --prefix web install
+```
+
+### Development (Hot Reload)
 ```bash
 npm run dev
 ```
-- Frontend Vite: `http://localhost:5173`
+- Vite frontend: `http://localhost:5173`
 - Gateway API + proxy: `http://127.0.0.1:4173`
 
-### Producción (un único puerto)
+### Production (Single Port)
 ```bash
 npm run build
 npm start
 ```
-Abre `http://127.0.0.1:4173`.
+Open `http://127.0.0.1:4173` in your browser.
 
-### Variables de entorno opcionales
-| Variable | Descripción | Valor por defecto |
+### Optional Environment Variables
+| Variable | Description | Default |
 | --- | --- | --- |
-| `PORT` | Puerto del gateway web | `4173` |
-| `HOST` | Interfaz de escucha | `127.0.0.1` |
-| `CALIBRE_PORT` | Puerto interno para `calibre-server` gestionado | `8081` |
-| `CALIBRE_SERVER_URL` | Conectar directamente a un `calibre-server` externo (ej. `http://127.0.0.1:8080`) | *(autodetección)* |
-| `CALIBRE_LIBRARIES` | Rutas de bibliotecas separadas por `;` (Windows) o `:` (Linux/macOS) | *(todas las de Calibre)* |
-| `CALIBRE_BIN_DIR` | Carpeta con `calibre-server` y `calibre-debug` | *(autodetección)* |
-| `CALIBRE_ENABLE_LOCAL_WRITE` | Permitir escritura local sin autenticación (`true`/`false`) | `true` |
+| `PORT` | Web gateway listening port | `4173` |
+| `HOST` | Listening network interface | `127.0.0.1` |
+| `CALIBRE_PORT` | Internal port for the managed `calibre-server` | `8081` |
+| `CALIBRE_SERVER_URL` | Connect directly to an external `calibre-server` (e.g. `http://127.0.0.1:8080`) | *(auto-detected)* |
+| `CALIBRE_LIBRARIES` | Library paths separated by `;` (Windows) or `:` (Linux/macOS) | *(all Calibre libraries)* |
+| `CALIBRE_BIN_DIR` | Directory containing `calibre-server` and `calibre-debug` | *(auto-detected)* |
+| `CALIBRE_ENABLE_LOCAL_WRITE` | Allow local write operations without authentication (`true`/`false`) | `true` |
