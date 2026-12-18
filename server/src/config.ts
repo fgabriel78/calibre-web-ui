@@ -12,6 +12,7 @@ export interface AppConfig {
   calibreBinDir: string | null;
   calibreLibraries: string[];
   enableLocalWrite: boolean;
+  allowSystemMutations: boolean;
   externalUsername: string | null;
   externalPassword: string | null;
   webDistDir: string;
@@ -34,6 +35,7 @@ export function loadConfig(): AppConfig {
     calibreBinDir: process.env.CALIBRE_BIN_DIR?.trim() || null,
     calibreLibraries: parseLibraryList(process.env.CALIBRE_LIBRARIES),
     enableLocalWrite: process.env.CALIBRE_ENABLE_LOCAL_WRITE !== 'false',
+    allowSystemMutations: process.env.ALLOW_SYSTEM_MUTATIONS !== 'false',
     externalUsername: process.env.CALIBRE_USER?.trim() || null,
     externalPassword: process.env.CALIBRE_PASSWORD?.trim() || null,
     webDistDir: path.resolve(__dirname, '../../web/dist'),

@@ -24,12 +24,22 @@ async function main(): Promise<void> {
     res.json(manager.getStatus());
   });
 
-  systemRouter.post('/discover', async (_req, res) => {
+  const requireSystemMutations: express.RequestHandler = (_req, res, next) => {
+    if (!config.allowSystemMutations) {
+      res.status(403).json({
+        error: 'La modificación de la configuración del servidor está deshabilitada (ALLOW_SYSTEM_MUTATIONS=false).',
+      });
+      return;
+    }
+    next();
+  };
+
+  systemRouter.post('/discover', requireSystemMutations, async (_req, res) => {
     await manager.discoverLocalInstallation();
     res.json(manager.getStatus());
   });
 
-  systemRouter.post('/connect', async (req, res) => {
+  systemRouter.post('/connect', requireSystemMutations, async (req, res) => {
     try {
       const body = req.body as ConnectRequest;
       const status = await manager.configure(body);
@@ -39,7 +49,7 @@ async function main(): Promise<void> {
     }
   });
 
-  systemRouter.post('/restart', async (_req, res) => {
+  systemRouter.post('/restart', requireSystemMutations, async (_req, res) => {
     try {
       const status = await manager.restart();
       res.json(status);

@@ -4,5 +4,6 @@ server/dist/
 web/dist/
 .env
 .env.local
+libraries/
 *.log
 *.tsbuildinfo

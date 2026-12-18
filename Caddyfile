@@ -1,0 +1,24 @@
+{$DOMAIN} {
+	encode zstd gzip
+
+	request_body {
+		max_size 500MB
+	}
+
+	basic_auth {
+		{$BASIC_AUTH_USER} {$BASIC_AUTH_HASH}
+	}
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	reverse_proxy calibre-web:4173 {
+		# Strip Caddy basic_auth credentials before forwarding to Calibre gateway
+		header_up -Authorization
+		flush_interval -1
+	}
+}
